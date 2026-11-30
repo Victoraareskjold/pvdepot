@@ -200,15 +200,32 @@ function FloatingCta({ onClick }: { onClick: () => void }) {
       .filter((el): el is HTMLElement => !!el);
     if (!targets.length) return;
     const visible = new Set<Element>([targets[0]]);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Mobil (30.11.2026): knappen blinket til mens siden lastet, før
+    // nettleseren visste hva som var på skjermen. Vis den derfor bare når
+    // kunden har scrollet forbi toppen, og vent litt før den endres, så den
+    // ikke hopper inn og ut.
+    const update = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const scrolledPastTop = window.scrollY > window.innerHeight * 0.6;
+        setShow(scrolledPastTop && visible.size === 0);
+      }, 200);
+    };
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (e.isIntersecting) visible.add(e.target);
         else visible.delete(e.target);
       }
-      setShow(visible.size === 0);
+      update();
     });
     targets.forEach((t) => io.observe(t));
-    return () => io.disconnect();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", update);
+      clearTimeout(timer);
+    };
   }, []);
   return (
     <button
