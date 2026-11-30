@@ -4,7 +4,8 @@ import { useRef, useState, type FormEvent } from "react";
 import type { PlannerInput, PlannerResult } from "@/lib/calc/model";
 import { ctaFor, describeAnswers, VERDICT_TEXT, type QualifyAnswers, type QualifyResult } from "@/lib/calc/qualify";
 import { describeSetup } from "@/lib/calc/setup";
-import { readTrackingParams, reportLead } from "@/lib/embed";
+import { readTrackingParams, reportLead, submitViaParent } from "@/lib/embed";
+import { toLeadsApiPayload } from "@/lib/leadPayload";
 import type { SiteTheme } from "@/lib/sites";
 
 /**
@@ -48,28 +49,37 @@ export default function LeadForm({
     const tracking = readTrackingParams();
     setState("sending");
     setError("");
+    const body = {
+      site: tracking.site,
+      company: String(data.get("company") ?? ""),
+      name: String(data.get("name") ?? ""),
+      phone: String(data.get("phone") ?? ""),
+      email: String(data.get("email") ?? ""),
+      address: String(data.get("address") ?? ""),
+      comment: String(data.get("comment") ?? ""),
+      website: String(data.get("website") ?? ""),
+      summary: summarize(input, result, answers, check),
+      gclid: tracking.gclid,
+      fbclid: tracking.fbclid,
+      oppref: tracking.oppref,
+      utmCampaign: tracking.utmCampaign,
+    };
     try {
-      const res = await fetch("/api/lead", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          site: tracking.site,
-          company: data.get("company"),
-          name: data.get("name"),
-          phone: data.get("phone"),
-          email: data.get("email"),
-          address: data.get("address"),
-          comment: data.get("comment"),
-          website: data.get("website"),
-          summary: summarize(input, result, answers, check),
-          gclid: tracking.gclid,
-          fbclid: tracking.fbclid,
-          oppref: tracking.oppref,
-          utmCampaign: tracking.utmCampaign,
-        }),
-      });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || "Henvendelsen ble ikke sendt. Prøv igjen.");
+      const checked = toLeadsApiPayload(body);
+      if (checked.ok === false) throw new Error(checked.error);
+      // Vanlig vei: nettsiden rundt lagrer leadet. Reserve: vår egen server.
+      const viaParent = checked.ok === true ? await submitViaParent(checked.payload) : "no-parent";
+      if (viaParent === "no-parent") {
+        const res = await fetch("/api/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const resBody = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(resBody.error || "Henvendelsen ble ikke sendt. Prøv igjen.");
+      } else if (!viaParent.ok) {
+        throw new Error(viaParent.error);
+      }
       setState("sent");
       reportLead(crypto.randomUUID?.() ?? String(Date.now()), Math.round(result.investment ?? 0));
     } catch (err) {
