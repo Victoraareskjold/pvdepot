@@ -25,6 +25,8 @@ export interface LeadsApiPayload {
   site: string;
   user_address: string;
   user_name: string;
+  /** Lagres i eget felt (company) i dashbordet */
+  user_company: string;
   user_phone: string;
   user_email: string;
   user_equipment: string;
@@ -58,7 +60,8 @@ export function toLeadsApiPayload(body: LeadFormBody): LeadCheck {
     payload: {
       site: str(body.site, 60).toLowerCase() || "smartelektrosol",
       user_address: address,
-      user_name: `${name} (${company})`,
+      user_name: name,
+      user_company: company,
       user_phone: phone,
       user_email: email,
       user_equipment: "Bedriftslading for tunge kjøretøy",

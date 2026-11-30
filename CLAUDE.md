@@ -67,4 +67,6 @@ Ikke bekreftet ennå (må leses i vilkårs-PDF-en, oppdatert 12.11.2026):
 
 ## Leads (30.11.2026)
 
-- Skjemaet sender til `/api/lead`, som videresender til pvwebsites `/api/leads/create` (`LEADS_API_URL`) med `lead_type: "lading"` og klikk-ID-ene `gclid`, `fbclid` og `oppref` (OpenAI) fra iframe-URL-en. pvwebsites lagrer leadet i Soleklart-dashbordet (status 23, egen pipelinekolonne) og sender e-post til `LEAD_NOTIFY_TO`.
+- Vanlig vei: skjemaet gjør om feltene med `toLeadsApiPayload` (`lib/leadPayload.ts`) og ber nettsiden rundt lagre leadet (`submitViaParent` i `lib/embed.ts`, postMessage `submit-lead`). pvwebsites (`LadingClient.js`) sender det fra kundens nettleser til sin egen `/api/leads/create` og svarer med `lead-result`. Kall fra pvdepot-serveren til smartelektrosol.no stoppes av Vercel-brannmuren (Security Checkpoint, 429), så server-til-server-veien kan ikke brukes i drift.
+- Reservevei: `/api/lead` videresender til `LEADS_API_URL` når appen ikke ligger i nettsiden eller nettsiden ikke svarer innen 15 sekunder. I produksjon uten `LEADS_API_URL` gir den feilmelding (aldri stille tørrmodus).
+- Leadet får `lead_type: "lading"`, navn og firma i hvert sitt felt (`user_name`, `user_company`) og klikk-ID-ene `gclid`, `fbclid` og `oppref` (OpenAI). pvwebsites lagrer det i Soleklart-dashbordet under Kontakter (status 6, merket «Lading»); «Opprett avtale» flytter det til ladekolonnen i pipelinen (status 23). E-post går til `LEAD_NOTIFY_TO`.
