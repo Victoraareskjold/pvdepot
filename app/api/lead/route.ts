@@ -17,6 +17,7 @@ interface LeadBody {
   summary?: string;
   gclid?: string;
   fbclid?: string;
+  oppref?: string;
   utmCampaign?: string;
   /** Honningkrukke: skal være tom */
   website?: string;
@@ -59,6 +60,9 @@ export async function POST(req: Request) {
     user_comment: [str(body.comment, 2000), str(body.summary, 4000)].filter(Boolean).join("\n\n"),
     gclid: str(body.gclid, 200),
     fbclid: str(body.fbclid, 300),
+    oppref: str(body.oppref, 600),
+    // Egen type og egen pipelinekolonne for lading i dashbordet
+    lead_type: "lading",
     utmCampaign: str(body.utmCampaign, 200),
   };
 

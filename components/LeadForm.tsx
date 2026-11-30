@@ -64,6 +64,7 @@ export default function LeadForm({
           summary: summarize(input, result, answers, check),
           gclid: tracking.gclid,
           fbclid: tracking.fbclid,
+          oppref: tracking.oppref,
           utmCampaign: tracking.utmCampaign,
         }),
       });

@@ -18,6 +18,8 @@ export interface TrackingParams {
   site: string;
   gclid: string;
   fbclid: string;
+  /** Klikk-ID fra ChatGPT-annonser (OpenAI) */
+  oppref: string;
   utmCampaign: string;
 }
 
@@ -27,6 +29,7 @@ export function readTrackingParams(): TrackingParams {
     site: p.get("site") || "smartelektrosol",
     gclid: p.get("gclid") || "",
     fbclid: p.get("fbclid") || "",
+    oppref: p.get("oppref") || "",
     utmCampaign: p.get("utm_campaign") || "",
   };
 }

@@ -64,3 +64,7 @@ Ikke bekreftet ennå (må leses i vilkårs-PDF-en, oppdatert 12.11.2026):
 - Nettoppen med styring er 300 kW bare når batteriet har effekt nok: aldri lavere enn ustyrt topp minus batteriets kW. Ustyrt topp (650 kW) skaleres med ladeeffekten. Uten batteri blir toppen 650 kW.
 - Frister: leseren normaliserer alle frister til kl. 12.00 og godtar datoverdier med annet klokkeslett når datoen står i teksten. Fristene som ble kontrollert 24.11 (`BASELINE_DEADLINES`) beholdes til de er passert, også om Enova-siden ikke viser dem (`withCheckedDeadlines`). Siden viste 3. juni hos Victor; nå er neste frist 3. februar 2027.
 - ScrollWorld: antall steg endres når sol settes til 0, så indeksen holdes innenfor (`at`).
+
+## Leads (30.11.2026)
+
+- Skjemaet sender til `/api/lead`, som videresender til pvwebsites `/api/leads/create` (`LEADS_API_URL`) med `lead_type: "lading"` og klikk-ID-ene `gclid`, `fbclid` og `oppref` (OpenAI) fra iframe-URL-en. pvwebsites lagrer leadet i Soleklart-dashbordet (status 23, egen pipelinekolonne) og sender e-post til `LEAD_NOTIFY_TO`.
